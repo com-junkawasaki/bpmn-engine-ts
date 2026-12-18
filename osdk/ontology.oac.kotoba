@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for com-junkawasaki/bpmn-engine-ts
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology com.junkawasaki.bpmnenginerust.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "com-junkawasaki/bpmn-engine-ts")
+  (:iri-base "https://itonami.cloud/ns/bpmn-engine-rust#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :bpmn-engine-rust/ProcessModel
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/processId :bpmn-engine-rust/processName :bpmn-engine-rust/sourceFormat :bpmn-engine-rust/version])
+    (:invariant "A ProcessModel must have a unique processId and a valid sourceFormat (json or xml) before it can be executed.")
+    (:meaning "governed-artifact"))
+
+  (class :bpmn-engine-rust/ActivityDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/activityId :bpmn-engine-rust/activityType :bpmn-engine-rust/isExecutable :bpmn-engine-rust/executionWeight])
+    (:invariant "An ActivityDefinition must be linked to exactly one ProcessModel and must declare whether it is executable.")
+    (:meaning "governed-artifact"))
+
+  (class :bpmn-engine-rust/CapabilityDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/capabilityId :bpmn-engine-rust/capabilityName :bpmn-engine-rust/capabilityCategory :bpmn-engine-rust/isOperational])
+    (:invariant "A CapabilityDefinition must have a unique capabilityId and a non-empty capabilityCategory from DoDAF v2 DM2.")
+    (:meaning "governed-artifact"))
+
+  (class :bpmn-engine-rust/ProcessInstance
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/instanceId :bpmn-engine-rust/status :bpmn-engine-rust/startedAt :bpmn-engine-rust/completedAt :bpmn-engine-rust/elapsedDurationMs])
+    (:invariant "A ProcessInstance must reference exactly one ProcessModel and must have a status in {running, completed, failed, suspended}.")
+    (:meaning "governed-artifact"))
+
+  (class :bpmn-engine-rust/EngineContext
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/contextId :bpmn-engine-rust/variableCount :bpmn-engine-rust/isAsync :bpmn-engine-rust/memoryUsageBytes])
+    (:invariant "An EngineContext must be bound to exactly one ProcessInstance and must declare its async execution mode.")
+    (:meaning "governed-artifact"))
+
+  (class :bpmn-engine-rust/RepositoryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bpmn-engine-rust/entityId)
+    (:required [:bpmn-engine-rust/entityId :bpmn-engine-rust/entryKey :bpmn-engine-rust/storageBackend :bpmn-engine-rust/sizeBytes :bpmn-engine-rust/isLocked])
+    (:invariant "A RepositoryEntry must have a unique entryKey and a valid storageBackend before it can be retrieved.")
+    (:meaning "governed-artifact"))
+
+  (relation :bpmn-engine-rust/processContainsActivity
+    (:from :bpmn-engine-rust/ProcessModel)
+    (:to :bpmn-engine-rust/ActivityDefinition)
+    (:foreign-key :bpmn-engine-rust/entityId))
+
+  (relation :bpmn-engine-rust/activityImplementsCapability
+    (:from :bpmn-engine-rust/ActivityDefinition)
+    (:to :bpmn-engine-rust/CapabilityDefinition)
+    (:foreign-key :bpmn-engine-rust/entityId))
+
+  (relation :bpmn-engine-rust/processInstanceRunsProcess
+    (:from :bpmn-engine-rust/ProcessInstance)
+    (:to :bpmn-engine-rust/ProcessModel)
+    (:foreign-key :bpmn-engine-rust/entityId))
+
+  (relation :bpmn-engine-rust/processInstanceUsesContext
+    (:from :bpmn-engine-rust/ProcessInstance)
+    (:to :bpmn-engine-rust/EngineContext)
+    (:foreign-key :bpmn-engine-rust/entityId))
+
+  (relation :bpmn-engine-rust/repositoryStoresProcess
+    (:from :bpmn-engine-rust/RepositoryEntry)
+    (:to :bpmn-engine-rust/ProcessModel)
+    (:foreign-key :bpmn-engine-rust/entityId))
+
+  (cross-relation :bpmn-engine-rust/bpmnEngineRustToRepositoryAnchor
+    (:from :bpmn-engine-rust/ProcessModel)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :bpmn-engine-rust/repositoryAnchorId))
+
+  (cross-relation :bpmn-engine-rust/bpmnEngineRustToCanonicalParent
+    (:from :bpmn-engine-rust/ProcessModel)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :bpmn-engine-rust/canonicalTargetId))
+
+  (action :bpmn-engine-rust/parse-process-model
+    (:target :bpmn-engine-rust/ProcessModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Parse a BPMN 2.0 JSON or XML source into a ProcessModel object with automatic format detection."))
+
+  (action :bpmn-engine-rust/register-activity
+    (:target :bpmn-engine-rust/ActivityDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new activity definition (task, event, or gateway) within a process model."))
+
+  (action :bpmn-engine-rust/start-process-instance
+    (:target :bpmn-engine-rust/ProcessInstance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create and start a new runtime execution instance from a parsed process model."))
+
+  (action :bpmn-engine-rust/suspend-process-instance
+    (:target :bpmn-engine-rust/ProcessInstance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Suspend a running process instance, preserving its engine context state."))
+
+  (action :bpmn-engine-rust/persist-repository-entry
+    (:target :bpmn-engine-rust/RepositoryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Store a process model or instance into the repository backend (memory or future GraphQL)."))
+
+)

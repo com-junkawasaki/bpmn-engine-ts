@@ -1,0 +1,18 @@
+; Markdown Documentation OaC Manifest for com-junkawasaki/bpmn-engine-ts
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology com.junkawasaki.bpmnenginerust.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "com-junkawasaki/bpmn-engine-ts")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 1)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2424)
+    (:md/sha256 "ed9c29152066e03de2527f97e630d4d032abeec7c875093f13e26df0d65e3e67"))
+
+)
